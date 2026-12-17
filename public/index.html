@@ -2,27 +2,41 @@
 <html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Termo Personalizado</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap">
-    <link rel="stylesheet" href="./assets/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Termo Personalizado: crie um jogo com a sua palavra</title>
+    <meta name="description" content="Escolha uma palavra secreta e desafie os seus amigos a adivinhá-la em seis tentativas.">
+    <meta property="og:title" content="Termo Personalizado">
+    <meta property="og:description" content="Escolha uma palavra secreta e desafie os seus amigos a adivinhá-la.">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="assets/style.css">
+    <script type="module" src="assets/create.js"></script>
 </head>
 <body>
-    <div class="container">
+    <main class="create">
         <h1>Termo Personalizado</h1>
-        <form id="createForm" class="input-area">
-            <label for="customWord">Escreva a palavra secreta:</label>
-            <input type="text" id="customWord" maxlength="15" autocomplete="off" required>
-            <button id="createGameBtn">Criar jogo</button>
+        <p>Escolha uma palavra secreta e envie o jogo a quem a vai adivinhar.</p>
+
+        <form id="form">
+            <div class="preview" id="preview" aria-hidden="true"></div>
+            <label for="word">Palavra secreta</label>
+            <input id="word" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus>
+            <label for="hint">Pista <span>(opcional)</span></label>
+            <input id="hint" maxlength="100" autocomplete="off" placeholder="Por exemplo: cresce nos pinheiros">
+            <button class="main">Criar jogo</button>
         </form>
-        <p id="message" role="status"></p>
-        <div id="linkArea" class="hidden">
-            <h2>Partilhe este link</h2>
-            <a href="#" id="gameLink" target="_blank"></a>
-            <button type="button" id="copyBtn">Copiar link</button>
-            <p>Quem o abrir tem seis tentativas para adivinhar.</p>
-        </div>
-    </div>
-    <script type="module" src="./assets/app.js"></script>
+
+        <section id="ready" hidden>
+            <h2>O jogo está pronto</h2>
+            <p class="link" id="link"></p>
+            <div class="actions">
+                <button type="button" class="main" id="share">Enviar</button>
+                <button type="button" id="copy">Copiar link</button>
+                <a class="button" id="open" target="_blank" rel="noopener">Experimentar</a>
+            </div>
+            <button type="button" class="plain" id="again">Criar outro jogo</button>
+        </section>
+        <p class="message" id="message" role="status"></p>
+    </main>
 </body>
 </html>

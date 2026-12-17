@@ -1,130 +1,75 @@
-body {
-  font-family: 'Mitr', sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background-color: #6E5C62;
-  margin: 0;
-  color: #FAFAFF;
+:root {
+    --page: #6e5c62;
+    --panel: #312a2c;
+    --tile: #615458;
+    --edge: #4c4347;
+    --correct: #3aa394;
+    --present: #d3ad69;
+    --text: #fafaff;
 }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--page); color: var(--text); font: 400 16px/1.5 Mitr, sans-serif; }
+h1, h2, p { margin: 0; }
+h1 { font-weight: 600; font-size: 1.6rem; line-height: 1.2; }
+h2 { font-weight: 500; font-size: 1.3rem; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-.container {
-  background-color: #312A2C;
-  box-sizing: border-box;
-  max-width: calc(100vw - 16px);
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  text-align: center;
+button, .button { border: 0; border-radius: 8px; padding: 10px 18px; background: var(--edge); color: var(--text); text-decoration: none; cursor: pointer; touch-action: manipulation; }
+button:hover, .button:hover { background: #5c5156; }
+button.main { background: var(--correct); color: #10201d; font-weight: 500; }
+button.main:hover { background: #4cbcab; }
+button:disabled { opacity: .5; cursor: default; }
+button.plain { background: none; text-decoration: underline; padding: 8px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.message { min-height: 1.5em; text-align: center; }
+
+/* Tiles. Long words get smaller ones, so they always fit. */
+.preview, .board { --size: min(58px, calc((min(100vw, 560px) - 48px) / var(--letters) - 5px)); }
+.preview, .row { display: grid; grid-template-columns: repeat(var(--letters), var(--size)); justify-content: center; gap: 5px; }
+.tile { aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--edge); border-radius: 10%; font-size: calc(var(--size) * .55); font-weight: 600; line-height: 1; }
+.tile.filled { border-color: #a08d94; animation: pop .1s; }
+.tile.correct { background: var(--correct); border-color: var(--correct); }
+.tile.present { background: var(--present); border-color: var(--present); color: #2b2110; }
+.tile.absent { background: var(--panel); border-color: var(--panel); color: #b3a6ab; }
+.tile.flip { animation: flip .5s var(--delay) both; }
+.row.shake { animation: shake .35s; }
+.row.won .tile { animation: hop .5s calc(var(--i, 0) * 80ms); }
+@keyframes pop { 50% { transform: scale(1.08); } }
+@keyframes flip {
+    0% { transform: none; background: transparent; border-color: #a08d94; color: var(--text); }
+    50% { transform: rotateX(90deg); background: transparent; border-color: #a08d94; color: var(--text); }
+    51% { transform: rotateX(90deg); }
 }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes hop { 40% { transform: translateY(-14px); } }
 
-.input-area {
-  margin-bottom: 20px;
-}
+/* Creating a game */
+.create { min-height: 100dvh; width: min(100% - 24px, 560px); margin: 0 auto; display: grid; align-content: center; gap: 20px; padding: 24px 0; text-align: center; }
+form, #ready { background: var(--panel); border-radius: 14px; padding: 24px 12px; display: grid; gap: 8px; justify-items: center; }
+form input { width: min(100%, 340px); border: 2px solid var(--edge); border-radius: 8px; background: #fff; color: #231d1f; padding: 10px 12px; }
+#word { text-transform: uppercase; }
+form label { margin-top: 10px; font-weight: 500; }
+form label span { font-weight: 400; opacity: .8; }
+form .main { margin-top: 16px; }
+#ready { gap: 16px; }
+.link { overflow-wrap: anywhere; background: var(--edge); border-radius: 8px; padding: 8px 12px; user-select: all; }
 
-.input-area label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: bold;
-}
+/* Playing. The whole game fits on the screen, with the keyboard at the bottom. */
+.game { height: 100dvh; min-height: 480px; width: min(100%, 560px); margin: 0 auto; padding: 12px 8px; display: flex; flex-direction: column; gap: 10px; }
+.game header { text-align: center; }
+.game h1 { font-size: 1.25rem; }
+.board { --size: min(58px, calc((min(100vw, 560px) - 48px) / var(--letters) - 5px), calc((100dvh - 370px) / 6)); flex: 1; display: grid; align-content: center; gap: 5px; }
+.keyboard { display: grid; gap: 6px; }
+.keyboard div { display: flex; justify-content: center; gap: 5px; }
+.keyboard button { flex: 1 1 0; max-width: 48px; height: 52px; padding: 0; font-weight: 500; border-radius: 6px; user-select: none; }
+.keyboard .wide { flex-grow: 1.7; max-width: 82px; font-size: .9rem; }
+.keyboard [data-state="correct"] { background: var(--correct); color: #10201d; }
+.keyboard [data-state="present"] { background: var(--present); color: #2b2110; }
+.keyboard [data-state="absent"] { background: var(--panel); color: #a3969b; }
+#end { padding-bottom: 24px; }
 
-#customWord {
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 200px;
-}
-
-button {
-  padding: 10px 15px;
-  border: none;
-  border-radius: 4px;
-  background-color: #009AFE;
-  color: white;
-  cursor: pointer;
-  margin-top: 10px;
-}
-
-button:hover {
-  background-color: #007ACC;
-}
-
-button:disabled {
-  background-color: #615458;
-  cursor: default;
-}
-
-#linkArea {
-  margin-top: 20px;
-  border: 1px solid #ccc;
-  padding: 15px;
-  border-radius: 4px;
-}
-
-#linkArea.hidden {
-  display: none;
-}
-
-#gameLink {
-  display: block;
-  margin-top: 10px;
-  font-size: 1.2em;
-  overflow-wrap: anywhere;
-  color: #009AFE;
-  text-decoration: none;
-}
-
-#gameBoard {
-  display: grid;
-  /* Long words get smaller tiles, so they fit on a phone */
-  grid-template-columns: repeat(var(--letters), minmax(0, 50px));
-  justify-content: center;
-  gap: 5px;
-  margin: 0 auto 20px;
-}
-
-.tile {
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  border: 2px solid #4C4347;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: min(1.5em, calc(52vw / var(--letters)));
-  font-weight: bold;
-  text-transform: uppercase;
-  background-color: #615458;
-  color: #FAFAFF;
-  border-radius: 10%;
-}
-
-.tile.correct {
-  background-color: #3AA394;
-  border-color: #3AA394;
-}
-
-.tile.present {
-  background-color: #D3AD69;
-  border-color: #D3AD69;
-}
-
-.tile.absent {
-  background-color: #312A2C;
-  border-color: #312A2C;
-  color: #504A4B;
-}
-
-#guessInput {
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  width: 250px;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-#message {
-  min-height: 20px;
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
 }
