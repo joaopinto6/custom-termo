@@ -1,57 +1,9 @@
 import { getStore } from '@netlify/blobs';
 
-export default async (req, context) => {
-
-  if (req.method !== 'GET') {
-    return new Response('Method Not Allowed', {
-      statusCode: 405,
-      headers: {
-        'Allow': 'GET',
-      },
-    });
-  }
-
-  // Manually parse query parameters from req.url
-  const url = new URL(req.url); // Create URL object from request URL
-  const gameId = url.searchParams.get('gameId'); // Use URLSearchParams to get 'gameId'
-
-  if (!gameId) {
-    return new Response(JSON.stringify({ error: 'Game ID is required' }), {
-      statusCode: 400,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
-
-  try {
-    const blobStore = getStore({ name: 'customWordleGames', context });
-    const word = await blobStore.get(gameId);
-
-    if (!word) {
-      return new Response(JSON.stringify({ error: 'Game not found' }), {
-        statusCode: 404,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-    }
-
-    return new Response(JSON.stringify({ word }), {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  } catch (error) {
-    console.error('Error getting word:', error);
-    return new Response(JSON.stringify({ error: 'Failed to get word' }), {
-      statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
+export default async (request) => {
+  const gameId = new URL(request.url).searchParams.get('gameId');
+  const word = gameId && await getStore('customWordleGames').get(gameId);
+  return word ? Response.json({ word }) : Response.json({ error: 'Jogo não encontrado.' }, { status: 404 });
 };
 
-export const config = { path: "/get-word" };
+export const config = { path: '/get-word', method: 'GET' };

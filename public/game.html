@@ -1,20 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Termo Personalizado</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap">
     <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
     <div class="container">
         <h1>Termo Personalizado</h1>
-        <div id="gameBoard">
-            </div>
-        <input type="text" id="guessInput" maxlength="30" placeholder="Digite a sua tentativa">
-        <button id="submitGuessBtn">Enter</button>
-        <p id="message"></p>
+        <div id="gameBoard"></div>
+        <form id="guessForm">
+            <input type="text" id="guessInput" maxlength="15" placeholder="Escreva a sua tentativa" aria-label="A sua tentativa" autocomplete="off" disabled>
+            <button id="submitGuessBtn" disabled>Tentar</button>
+        </form>
+        <p id="message" role="status"></p>
     </div>
-    <script src="./assets/app.js"></script>
+    <script type="module" src="./assets/app.js"></script>
 </body>
 </html>

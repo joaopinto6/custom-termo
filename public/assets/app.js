@@ -1,145 +1,89 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // index.html logic (Creator Page)
-    const createGameBtn = document.getElementById('createGameBtn');
-    const customWordInput = document.getElementById('customWord');
-    const linkArea = document.getElementById('linkArea');
-    const gameLink = document.getElementById('gameLink');
+const $ = (id) => document.getElementById(id);
 
-    if (createGameBtn) { // Check if on index.html
-        createGameBtn.addEventListener('click', async () => {
-            const word = customWordInput.value.trim();
-            if (!word) {
-                alert('Por favor, insira uma palavra personalizada.');
-                return;
+// Accents don't count, so "pao" matches "PÃO", and "c" matches "Ç"
+const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+
+// Each letter of the word can only be matched once: first the right places, then the wrong ones
+function colour(guess, word) {
+    const left = [...plain(word)], letters = [...plain(guess)];
+    const result = letters.map(() => 'absent');
+    letters.forEach((letter, i) => { if (left[i] === letter) { result[i] = 'correct'; left[i] = null; } });
+    letters.forEach((letter, i) => {
+        const at = left.indexOf(letter);
+        if (result[i] === 'absent' && at >= 0) { result[i] = 'present'; left[at] = null; }
+    });
+    return result;
+}
+
+if ($('createForm')) {
+    $('createForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        $('createGameBtn').disabled = true;
+        $('message').textContent = '';
+        try {
+            const response = await fetch('/create-game', { method: 'POST', body: JSON.stringify({ word: $('customWord').value }) });
+            const data = await response.json();
+            if (response.ok) {
+                const url = `${location.origin}/game.html?gameId=${data.gameId}`;
+                $('gameLink').href = $('gameLink').textContent = url;
+                $('linkArea').classList.remove('hidden');
+            } else {
+                $('message').textContent = data.error;
             }
-
-            try {
-                const response = await fetch('/create-game', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ word: word }),
-                });
-
-                if (!response.ok) {
-                    const message = await response.json();
-                    throw new Error(`HTTP error! status: ${response.status}, body: ${message.error}`);
-                }
-
-                const data = await response.json();
-                const gameId = data.gameId;
-                const gameUrl = `${window.location.origin}/game.html?gameId=${gameId}`;
-
-                gameLink.href = gameUrl;
-                gameLink.textContent = gameUrl;
-                linkArea.classList.remove('hidden');
-            } catch (error) {
-                console.error('Error creating game:', error);
-                alert('Falha ao criar o jogo. Por favor, tente novamente.');
-            }
-        });
-    }
-
-    // game.html logic (Player Page)
-    const gameBoard = document.getElementById('gameBoard');
-    const guessInput = document.getElementById('guessInput');
-    const submitGuessBtn = document.getElementById('submitGuessBtn');
-    const messageDisplay = document.getElementById('message');
-
-    if (gameBoard) { // Check if on game.html
-        const urlParams = new URLSearchParams(window.location.search);
-        const gameId = urlParams.get('gameId');
-        let secretWord = '';
-        let guessesMade = [];
-        const maxGuesses = 6; // Example, adjust as needed
-
-        const fetchWord = async (gameId) => {
-            try {
-                const response = await fetch(`/get-word?gameId=${gameId}`);
-                if (!response.ok) {
-                    const message = await response.json();
-                    throw new Error(`HTTP error! status: ${response.status}, body: ${message.error}`);
-                }
-                const data = await response.json();
-                secretWord = data.word.toUpperCase(); // Ensure word is uppercase for comparison
-                initializeGameBoard();
-            } catch (error) {
-                console.error('Error fetching word:', error);
-                messageDisplay.textContent = 'Falha ao carregar o jogo. Por favor, verifique o link.';
-            }
-        };
-
-        const initializeGameBoard = () => {
-            // Set grid columns to the secret word length
-            gameBoard.style.gridTemplateColumns = `repeat(${secretWord.length}, 1fr)`;
-            gameBoard.innerHTML = ''; // Clear any existing board
-            for (let i = 0; i < maxGuesses; i++) {
-                for (let j = 0; j < secretWord.length; j++) {
-                    const tile = document.createElement('div');
-                    tile.classList.add('tile');
-                    gameBoard.appendChild(tile);
-                }
-            }
-        };
-
-        const updateGameBoard = () => {
-            const tiles = gameBoard.childNodes;
-            guessesMade.forEach((guess, guessIndex) => {
-                for (let i = 0; i < secretWord.length; i++) {
-                    const tile = tiles[guessIndex * secretWord.length + i];
-                    tile.textContent = guess[i];
-                    if (guess[i] === secretWord[i]) {
-                        tile.classList.add('correct');
-                    } else if (secretWord.includes(guess[i])) {
-                        tile.classList.add('present');
-                    } else {
-                        tile.classList.add('absent');
-                    }
-                }
-            });
-        };
-
-
-        const handleGuess = () => {
-            const guess = guessInput.value.trim().toUpperCase();
-            if (guess.length !== secretWord.length) {
-                messageDisplay.textContent = `Por favor, insira uma palavra com ${secretWord.length} letras.`;
-                return;
-            }
-
-            if (guessesMade.length < maxGuesses) {
-                guessesMade.push(guess);
-                updateGameBoard();
-                guessInput.value = ''; // Clear input after guess
-
-                if (guess === secretWord) {
-                    messageDisplay.textContent = 'Parabéns! Adivinhou a palavra!';
-                    guessInput.disabled = true;
-                    submitGuessBtn.disabled = true;
-                } else if (guessesMade.length === maxGuesses) {
-                    messageDisplay.textContent = `Perdeu! A palavra era ${secretWord}.`;
-                    guessInput.disabled = true;
-                    submitGuessBtn.disabled = true;
-                } else {
-                    messageDisplay.textContent = ''; // Clear message for next guess
-                }
-            }
-        };
-
-
-        submitGuessBtn.addEventListener('click', handleGuess);
-        guessInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                handleGuess();
-            }
-        });
-
-
-        if (gameId) {
-            fetchWord(gameId);
-        } else {
-            messageDisplay.textContent = 'O ID do jogo está ausente no URL.';
+        } catch {
+            $('message').textContent = 'Não foi possível criar o jogo. Tente outra vez.';
         }
-    }
-});
+        $('createGameBtn').disabled = false;
+    });
+    $('copyBtn').addEventListener('click', async () => {
+        await navigator.clipboard.writeText($('gameLink').href);
+        $('copyBtn').textContent = 'Copiado';
+        setTimeout(() => { $('copyBtn').textContent = 'Copiar link'; }, 2000);
+    });
+}
+
+if ($('gameBoard')) {
+    const MAX_GUESSES = 6;
+    const board = $('gameBoard'), input = $('guessInput'), button = $('submitGuessBtn'), message = $('message');
+    let word = '', guesses = 0;
+
+    const finish = (text) => {
+        message.textContent = text;
+        input.disabled = button.disabled = true;
+    };
+
+    $('guessForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const guess = input.value.trim().normalize('NFC').toUpperCase();
+        if ([...guess].length !== [...word].length) {
+            message.textContent = `A palavra tem ${[...word].length} letras.`;
+            return;
+        }
+        colour(guess, word).forEach((result, i) => {
+            const tile = board.children[guesses * [...word].length + i];
+            tile.textContent = [...guess][i];
+            tile.classList.add(result);
+        });
+        guesses += 1;
+        input.value = '';
+        message.textContent = '';
+        if (plain(guess) === plain(word)) finish('Parabéns! Adivinhou a palavra!');
+        else if (guesses === MAX_GUESSES) finish(`Perdeu! A palavra era ${word}.`);
+    });
+
+    (async () => {
+        try {
+            const response = await fetch(`/get-word?gameId=${encodeURIComponent(new URLSearchParams(location.search).get('gameId') ?? '')}`);
+            if (response.status === 404) { finish('Este jogo não existe. Confirme o link.'); return; }
+            if (!response.ok) throw new Error(response.status);
+            word = (await response.json()).word.normalize('NFC').toUpperCase();
+            const length = [...word].length;
+            board.style.setProperty('--letters', length);
+            board.append(...Array.from({ length: MAX_GUESSES * length }, () => Object.assign(document.createElement('div'), { className: 'tile' })));
+            input.disabled = button.disabled = false;
+            input.focus();
+        } catch {
+            finish('Não foi possível carregar o jogo. Recarregue a página.');
+        }
+    })();
+}

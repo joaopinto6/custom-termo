@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Termo Personalizado</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap">
     <link rel="stylesheet" href="./assets/style.css">
 </head>
 <body>
     <div class="container">
         <h1>Termo Personalizado</h1>
-        <div class="input-area">
-            <label for="customWord">Digite a sua palavra personalizada:</label>
-            <input type="text" id="customWord">
-            <button id="createGameBtn">Criar Jogo e obter Link</button>
-        </div>
+        <form id="createForm" class="input-area">
+            <label for="customWord">Escreva a palavra secreta:</label>
+            <input type="text" id="customWord" maxlength="15" autocomplete="off" required>
+            <button id="createGameBtn">Criar jogo</button>
+        </form>
+        <p id="message" role="status"></p>
         <div id="linkArea" class="hidden">
-            <h2>Compartilhe este link:</h2>
+            <h2>Partilhe este link</h2>
             <a href="#" id="gameLink" target="_blank"></a>
-            <p>Compartilhe este link com os seus amigos e familiares para jogarem um Termo personalizado!</p>
+            <button type="button" id="copyBtn">Copiar link</button>
+            <p>Quem o abrir tem seis tentativas para adivinhar.</p>
         </div>
     </div>
-    <script src="./assets/app.js"></script>
+    <script type="module" src="./assets/app.js"></script>
 </body>
 </html>

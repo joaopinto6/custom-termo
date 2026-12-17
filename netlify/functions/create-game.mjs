@@ -1,49 +1,14 @@
 import { nanoid } from 'nanoid';
 import { getStore } from '@netlify/blobs';
 
-export default async (req, context) => {
-  if (req.method !== 'POST') {
-    return new Response('Method Not Allowed', { // Return Response object
-      statusCode: 405,
-      headers: {
-        'Allow': 'POST',
-      },
-    });
-  }
+export default async (request) => {
+  const body = await request.json().catch(() => null);
+  const word = typeof body?.word === 'string' ? body.word.trim().normalize('NFC').toUpperCase() : '';
+  if (!/^\p{L}{2,15}$/u.test(word)) return Response.json({ error: 'Escreva uma só palavra, com 2 a 15 letras.' }, { status: 400 });
 
-  try {
-    const { word } = await req.json();
-
-    if (!word) {
-      return new Response(JSON.stringify({ error: 'Word is required' }), { // Return Response object
-        statusCode: 400,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-    }
-
-    const gameId = nanoid();
-    const blobStore = getStore({ name: 'customWordleGames', context });
-    const blob = blobStore;
-
-    await blob.set(gameId, word);
-
-    return new Response(JSON.stringify({ gameId }), { // Return Response object
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  } catch (error) {
-    console.error('Error creating game:', error);
-    return new Response(JSON.stringify({ error: 'Failed to create game' }), { // Return Response object
-      statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
+  const gameId = nanoid();
+  await getStore('customWordleGames').set(gameId, word);
+  return Response.json({ gameId });
 };
 
-export const config = { path: "/create-game" };
+export const config = { path: '/create-game', method: 'POST' };
