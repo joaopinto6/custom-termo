@@ -4,11 +4,12 @@ const $ = (id) => document.getElementById(id);
 const word = $('word'), message = $('message');
 let url = '';
 
+// One tile per letter, and a dashed one for the next, so it's clear the word can have any length
 function preview() {
     const letters = [...word.value.trim().normalize('NFC').toUpperCase()];
-    const tiles = Array.from({ length: Math.max(5, letters.length) }, (_, i) => {
+    const tiles = Array.from({ length: Math.min(letters.length + 1, word.maxLength) }, (_, i) => {
         const tile = document.createElement('div');
-        tile.className = letters[i] ? 'tile correct' : 'tile';
+        tile.className = letters[i] ? 'tile correct' : 'tile next';
         tile.textContent = letters[i] ?? '';
         return tile;
     });

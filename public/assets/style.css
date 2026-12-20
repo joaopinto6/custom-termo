@@ -33,6 +33,7 @@ button.plain { background: none; text-decoration: underline; padding: 8px; }
 .tile.correct { background: var(--correct); border-color: var(--correct); }
 .tile.present { background: var(--present); border-color: var(--present); color: #2b2110; }
 .tile.absent { background: var(--panel); border-color: var(--panel); color: #b3a6ab; }
+.tile.next { border-style: dashed; border-color: #8d7e84; }
 .tile.flip { animation: flip .5s var(--delay) both; }
 .row.shake { animation: shake .35s; }
 .row.won .tile { animation: hop .5s calc(var(--i, 0) * 80ms); }
